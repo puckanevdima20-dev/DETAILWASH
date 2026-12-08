@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Автомойка премиум — макет лендинга</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+<!--
+  КАК ПЕРЕНОСИТЬ В ELEMENTOR
+  1. Каждая <section> = Container (Full Width), внутри вложенный Container 1140px (Boxed).
+  2. Шрифты (Unbounded для заголовков, Inter для текста) и цвета из :root занесите в
+     Site Settings → Global Fonts / Global Colors.
+  3. Таблица пакетов = виджет HTML (проще всего) или Price Table из трёх колонок.
+  4. Слайдер «до / после» = виджет HTML (работает на коротком скрипте в конце файла)
+     или готовый виджет Image Comparison из плагинов-аддонов.
+  5. Вопросы-ответы = виджет Accordion / Toggle.
+  6. Кнопки связи = виджет Button со ссылками:
+       позвонить:  tel:+70000000000
+       WhatsApp:   https://wa.me/70000000000
+       Telegram:   https://t.me/ваш_ник
+  7. Формы и отправки писем здесь нет, связь только по звонку и мессенджерам.
+-->
+
+<style>
+:root{
+  --black:#0c0d0f;
+  --card:#16181c;
+  --card-2:#1d2025;
+  --lime:#b6ff3b;        /* неоновый акцент */
+  --lime-dark:#9be022;
+  --text:#e9ecef;
+  --muted:#9aa1ab;
+  --line:rgba(255,255,255,.1);
+  --radius:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:'Inter',sans-serif;background:var(--black);color:var(--text);line-height:1.6;}
+a{color:inherit;text-decoration:none;}
+h1,h2,h3,.big{font-family:'Unbounded',sans-serif;}
+
+.wrap{max-width:1140px;margin:0 auto;padding:0 24px;}
+section{padding:100px 0;}
+.alt{background:var(--card);}
+
+h1{font-size:64px;line-height:1.05;font-weight:800;text-transform:uppercase;}
+h2{font-size:38px;line-height:1.15;font-weight:700;text-transform:uppercase;margin-bottom:14px;}
+h3{font-size:18px;font-weight:700;margin-bottom:8px;}
+h1 span,h2 span{color:var(--lime);}
+.lead{color:var(--muted);max-width:560px;}
+.head{margin-bottom:50px;}
+.center{text-align:center;}
+.center .lead{margin:0 auto;}
+
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  border:0;cursor:pointer;font-family:inherit;font-weight:600;font-size:15px;
+  padding:17px 34px;border-radius:50px;transition:.2s;
+  background:var(--lime);color:#0c0d0f;
+}
+.btn:hover{background:var(--lime-dark);transform:translateY(-2px);}
+.btn--out{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.3);}
+.btn--out:hover{background:rgba(255,255,255,.08);}
+.btn--wa{background:#25d366;color:#fff;}
+.btn--wa:hover{background:#1fb855;}
+.btn--tg{background:#2aabee;color:#fff;}
+.btn--tg:hover{background:#1e93cf;}
+
+/* ---------- 1. ШАПКА ---------- */
+.header{background:rgba(12,13,15,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:50;}
+.header .wrap{display:flex;align-items:center;justify-content:space-between;height:76px;}
+.logo{font-family:'Unbounded',sans-serif;font-weight:800;font-size:20px;}
+.logo span{color:var(--lime);}
+.nav{display:flex;gap:30px;font-size:14px;color:var(--muted);}
+.nav a:hover{color:var(--lime);}
+.header .btn{padding:11px 22px;font-size:14px;}
+
+/* ---------- 2. ГЛАВНЫЙ ЭКРАН ---------- */
+/* Elementor: Container на всю ширину, фон-фото с тёмным оверлеем, внутри Heading, Text, 2 Button */
+.hero{
+  padding:130px 0 120px;position:relative;overflow:hidden;
+  background:
+    radial-gradient(circle at 85% 20%,rgba(182,255,59,.22),transparent 45%),
+    radial-gradient(circle at 10% 90%,rgba(42,171,238,.12),transparent 40%),
+    var(--black);
+  /* для фото: background-image:linear-gradient(rgba(12,13,15,.8),rgba(12,13,15,.92)),url('/wp-content/uploads/2026/12/hero.webp'); background-size:cover; */
+}
+.hero .tag{
+  display:inline-block;border:1px solid var(--lime);color:var(--lime);
+  font-size:13px;font-weight:600;padding:6px 18px;border-radius:30px;margin-bottom:26px;
+}
+.hero p{font-size:18px;color:var(--muted);max-width:520px;margin:26px 0 38px;}
+.hero__btns{display:flex;gap:14px;flex-wrap:wrap;}
+
+/* Бегущая полоса */
+.strip{background:var(--lime);color:#0c0d0f;overflow:hidden;white-space:nowrap;padding:16px 0;}
+.strip__in{display:inline-block;animation:run 28s linear infinite;font-family:'Unbounded',sans-serif;font-weight:700;font-size:14px;text-transform:uppercase;}
+.strip__in span{margin:0 28px;}
+@keyframes run{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+
+/* ---------- 3. УСЛУГИ (крупный список) ---------- */
+/* Elementor: Container (Column) с рядами, номер = Heading, стрелка = Icon */
+.rows{border-top:1px solid var(--line);}
+.row{
+  display:grid;grid-template-columns:80px 1fr 1.4fr 40px;gap:20px;align-items:center;
+  padding:30px 10px;border-bottom:1px solid var(--line);transition:.25s;
+}
+.row:hover{background:var(--card);padding-left:24px;}
+.row .big{font-size:22px;color:var(--lime);}
+.row h3{font-size:22px;margin:0;}
+.row p{color:var(--muted);font-size:14px;}
+.row .arrow{color:var(--lime);font-size:22px;transition:.25s;}
+.row:hover .arrow{transform:translateX(6px);}
+
+/* ---------- 4. ТАБЛИЦА ПАКЕТОВ ---------- */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);}
+table{width:100%;border-collapse:collapse;min-width:720px;background:var(--card);}
+th,td{padding:20px 22px;text-align:center;border-bottom:1px solid var(--line);font-size:15px;}
+th:first-child,td:first-child{text-align:left;color:var(--muted);}
+thead th{
+  font-family:'Unbounded',sans-serif;font-size:16px;padding:28px 22px;background:var(--card-2);
+}
+thead th small{display:block;font-family:'Inter',sans-serif;font-weight:400;font-size:12px;color:var(--muted);margin-top:4px;}
+th.top{background:var(--lime);color:#0c0d0f;}
+th.top small{color:#2c3a10;}
+td.top{background:rgba(182,255,59,.06);}
+.price td{font-weight:700;font-size:17px;}
+.price td:first-child{font-weight:500;font-size:15px;}
+.price td:not(:first-child){color:var(--lime);}
+.ok{color:var(--lime);font-weight:800;font-size:18px;}
+.no{color:#555b64;}
+tbody tr:last-child td{border-bottom:0;}
+.note{margin-top:22px;text-align:center;font-size:13px;color:var(--muted);}
+
+/* ---------- 5. ДО / ПОСЛЕ ---------- */
+.ba{
+  position:relative;max-width:860px;margin:0 auto;height:420px;
+  border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);
+  user-select:none;
+}
+.ba__layer{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Unbounded',sans-serif;font-size:20px;}
+.ba__before{
+  background:linear-gradient(135deg,#4a3f35,#2b2622);color:#a79b8d;
+  /* для фото: background:url('/wp-content/uploads/2026/12/before.webp') center/cover; */
+}
+.ba__after{
+  background:linear-gradient(135deg,#1f3a12,#0f1d09);color:var(--lime);
+  clip-path:inset(0 50% 0 0);
+  /* для фото: background:url('/wp-content/uploads/2026/12/after.webp') center/cover; */
+}
+.ba__label{
+  position:absolute;top:18px;padding:6px 16px;border-radius:30px;
+  font-size:12px;font-weight:700;background:rgba(0,0,0,.55);color:#fff;
+  font-family:'Inter',sans-serif;text-transform:uppercase;letter-spacing:1px;
+}
+.ba__label--l{left:18px;}
+.ba__label--r{right:18px;}
+.ba__line{
+  position:absolute;top:0;bottom:0;left:50%;width:3px;background:var(--lime);pointer-events:none;
+}
+.ba__knob{
+  position:absolute;top:50%;left:50%;width:48px;height:48px;margin:-24px 0 0 -24px;
+  border-radius:50%;background:var(--lime);color:#0c0d0f;pointer-events:none;
+  display:flex;align-items:center;justify-content:center;font-weight:800;
+}
+.ba input{
+  position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0;
+}
+
+/* ---------- 6. ПРЕИМУЩЕСТВА ---------- */
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;}
+.why{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:30px 24px;transition:.25s;
+}
+.why:hover{border-color:var(--lime);transform:translateY(-6px);}
+.why .big{font-size:34px;color:var(--lime);margin-bottom:14px;}
+.why p{font-size:14px;color:var(--muted);}
+
+/* ---------- 7. ВОПРОСЫ-ОТВЕТЫ ---------- */
+.faq{max-width:820px;margin:0 auto;}
+.faq details{border-bottom:1px solid var(--line);padding:22px 0;}
+.faq summary{
+  cursor:pointer;font-weight:600;font-size:17px;list-style:none;
+  display:flex;justify-content:space-between;align-items:center;gap:20px;
+}
+.faq summary::-webkit-details-marker{display:none;}
+.faq summary::after{content:"+";font-size:28px;color:var(--lime);line-height:1;}
+.faq details[open] summary::after{content:"–";}
+.faq details p{margin-top:12px;color:var(--muted);}
+
+/* ---------- 8. КОНТАКТЫ (без формы) ---------- */
+.contacts{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;}
+.c-item{margin-bottom:22px;}
+.c-item small{display:block;color:var(--muted);font-size:13px;}
+.c-item b{font-size:21px;font-weight:600;}
+.c-btns{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px;}
+.map{
+  min-height:360px;border-radius:var(--radius);background:var(--card-2);border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:14px;
+}
+
+/* ---------- 9. ПОДВАЛ ---------- */
+.footer{border-top:1px solid var(--line);padding:28px 0;color:var(--muted);font-size:13px;}
+.footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+
+.callbar{display:none;}
+
+/* ---------- АДАПТИВ ---------- */
+@media (max-width:1024px){
+  h1{font-size:46px;}
+  .grid-4{grid-template-columns:1fr 1fr;}
+  .contacts{grid-template-columns:1fr;gap:40px;}
+  .nav{display:none;}
+  .row{grid-template-columns:60px 1fr 30px;}
+  .row p{display:none;}
+}
+@media (max-width:767px){
+  section{padding:64px 0;}
+  h1{font-size:34px;}
+  h2{font-size:26px;}
+  .hero{padding:80px 0 70px;}
+  .grid-4{grid-template-columns:1fr;}
+  .ba{height:300px;}
+  .header .btn{display:none;}
+  .callbar{
+    display:block;position:fixed;left:0;right:0;bottom:0;z-index:60;
+    background:var(--lime);color:#0c0d0f;text-align:center;font-weight:700;padding:16px;
+  }
+  body{padding-bottom:54px;}
+}
+</style>
+</head>
+
+<body>
+
+<!-- ========== 1. ШАПКА ========== -->
+<header class="header">
+  <div class="wrap">
+    <a href="#top" class="logo">DETAIL<span>WASH</span></a>
+    <nav class="nav">
+      <a href="#services">Услуги</a>
+      <a href="#prices">Пакеты</a>
+      <a href="#result">Результат</a>
+      <a href="#faq">Вопросы</a>
+      <a href="#contacts">Контакты</a>
+    </nav>
+    <a href="tel:+70000000000" class="btn">+7 (000) 000-00-00</a>
+  </div>
+</header>
+
+<!-- ========== 2. ГЛАВНЫЙ ЭКРАН ========== -->
+<section class="hero" id="top">
+  <div class="wrap">
+    <span class="tag">Автомойка и детейлинг в Пугачёве</span>
+    <h1>Чистота, которую <span>видно</span></h1>
+    <p>Бережная мойка кузова и салона, химчистка и уход за лакокрасочным покрытием. Работаем аккуратно и без спешки.</p>
+    <div class="hero__btns">
+      <a href="#prices" class="btn">Выбрать пакет</a>
+      <a href="tel:+70000000000" class="btn btn--out">Позвонить</a>
+    </div>
+  </div>
+</section>
+
+<!-- Бегущая строка. Содержимое продублировано для бесшовной анимации -->
+<div class="strip">
+  <div class="strip__in">
+    <span>Мойка кузова</span><span>★</span><span>Химчистка салона</span><span>★</span><span>Полировка</span><span>★</span><span>Керамика</span><span>★</span><span>Чернение резины</span><span>★</span>
+    <span>Мойка кузова</span><span>★</span><span>Химчистка салона</span><span>★</span><span>Полировка</span><span>★</span><span>Керамика</span><span>★</span><span>Чернение резины</span><span>★</span>
+  </div>
+</div>
+
+<!-- ========== 3. УСЛУГИ ========== -->
+<section id="services">
+  <div class="wrap">
+    <div class="head">
+      <h2>Что мы <span>делаем</span></h2>
+      <p class="lead">Полный уход за автомобилем в одном месте.</p>
+    </div>
+    <div class="rows">
+      <div class="row"><div class="big">01</div><h3>Мойка кузова</h3><p>Бесконтактная и ручная мойка с сушкой и обработкой стёкол.</p><div class="arrow">→</div></div>
+      <div class="row"><div class="big">02</div><h3>Уборка салона</h3><p>Пылесос, протирка пластика, мойка стёкол изнутри.</p><div class="arrow">→</div></div>
+      <div class="row"><div class="big">03</div><h3>Химчистка</h3><p>Глубокая чистка сидений, потолка, ковров и дверных карт.</p><div class="arrow">→</div></div>
+      <div class="row"><div class="big">04</div><h3>Полировка</h3><p>Удаление мелких царапин и возврат глянца кузову.</p><div class="arrow">→</div></div>
+      <div class="row"><div class="big">05</div><h3>Защитные покрытия</h3><p>Воск, жидкое стекло и керамика для долгой защиты краски.</p><div class="arrow">→</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 4. ТАБЛИЦА ПАКЕТОВ ========== -->
+<section class="alt" id="prices">
+  <div class="wrap">
+    <div class="head center">
+      <h2>Пакеты <span>и цены</span></h2>
+      <p class="lead">Сравните, что входит в каждый пакет, и выберите подходящий.</p>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th></th>
+            <th>Экспресс<small>Быстрая мойка</small></th>
+            <th class="top">Комплекс<small>Кузов и салон</small></th>
+            <th>Премиум<small>Полный уход</small></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="price"><td>Легковой автомобиль</td><td>500 ₽</td><td class="top">900 ₽</td><td>1 700 ₽</td></tr>
+          <tr class="price"><td>Кроссовер</td><td>600 ₽</td><td class="top">1 100 ₽</td><td>2 000 ₽</td></tr>
+          <tr class="price"><td>Внедорожник</td><td>700 ₽</td><td class="top">1 300 ₽</td><td>2 400 ₽</td></tr>
+          <tr><td>Мойка кузова</td><td class="ok">✓</td><td class="ok top">✓</td><td class="ok">✓</td></tr>
+          <tr><td>Сушка кузова</td><td class="ok">✓</td><td class="ok top">✓</td><td class="ok">✓</td></tr>
+          <tr><td>Пылесос салона и багажника</td><td class="no">–</td><td class="ok top">✓</td><td class="ok">✓</td></tr>
+          <tr><td>Мойка стёкол изнутри</td><td class="no">–</td><td class="ok top">✓</td><td class="ok">✓</td></tr>
+          <tr><td>Чернение резины</td><td class="no">–</td><td class="ok top">✓</td><td class="ok">✓</td></tr>
+          <tr><td>Протирка пластика салона</td><td class="no">–</td><td class="no top">–</td><td class="ok">✓</td></tr>
+          <tr><td>Воск для кузова</td><td class="no">–</td><td class="no top">–</td><td class="ok">✓</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Цены примерные, замените их на реальные. Для сильно загрязнённых автомобилей стоимость уточняется на месте.</p>
+  </div>
+</section>
+
+<!-- ========== 5. ДО / ПОСЛЕ ========== -->
+<section id="result">
+  <div class="wrap">
+    <div class="head center">
+      <h2>Результат <span>до и после</span></h2>
+      <p class="lead">Потяните ползунок, чтобы сравнить. Замените заглушки на реальные фото работ.</p>
+    </div>
+
+    <div class="ba" id="ba">
+      <div class="ba__layer ba__before">Фото «до»</div>
+      <div class="ba__layer ba__after" id="baAfter">Фото «после»</div>
+      <span class="ba__label ba__label--l">До</span>
+      <span class="ba__label ba__label--r">После</span>
+      <div class="ba__line" id="baLine"></div>
+      <div class="ba__knob" id="baKnob">⇆</div>
+      <input type="range" min="0" max="100" value="50" id="baRange" aria-label="Сравнение до и после">
+    </div>
+  </div>
+</section>
+
+<!-- ========== 6. ПРЕИМУЩЕСТВА ========== -->
+<section class="alt">
+  <div class="wrap">
+    <div class="head center"><h2>Почему <span>к нам</span></h2></div>
+    <div class="grid-4">
+      <div class="why"><div class="big">01</div><h3>Безопасная химия</h3><p>Средства, которые не вредят краске, пластику и резине.</p></div>
+      <div class="why"><div class="big">02</div><h3>Мягкие материалы</h3><p>Микрофибра и чистые салфетки без риска появления царапин.</p></div>
+      <div class="why"><div class="big">03</div><h3>Без долгого ожидания</h3><p>Быстро обслуживаем и называем честные сроки.</p></div>
+      <div class="why"><div class="big">04</div><h3>Ответственность</h3><p>Бережно относимся к автомобилю и вещам в салоне.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 7. ВОПРОСЫ-ОТВЕТЫ ========== -->
+<section id="faq">
+  <div class="wrap">
+    <div class="head center"><h2>Частые <span>вопросы</span></h2></div>
+    <div class="faq">
+      <details open>
+        <summary>Нужно ли записываться заранее?</summary>
+        <p>Можно приехать без записи, но по звонку мы подскажем свободное время и вам не придётся ждать.</p>
+      </details>
+      <details>
+        <summary>Сколько занимает мойка?</summary>
+        <p>Экспресс-мойка занимает около 20 минут, комплексная примерно 40–60 минут, в зависимости от загрязнения.</p>
+      </details>
+      <details>
+        <summary>Безопасна ли мойка для лакокрасочного покрытия?</summary>
+        <p>Да, мы используем бесконтактную мойку и мягкие материалы, чтобы не оставлять царапин и разводов.</p>
+      </details>
+      <details>
+        <summary>Можно ли оплатить картой?</summary>
+        <p>Да, принимаем наличные и банковские карты. Замените ответ на актуальный для вашей мойки.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 8. КОНТАКТЫ (без формы) ========== -->
+<section class="alt" id="contacts">
+  <div class="wrap contacts">
+    <div>
+      <h2>Как <span>нас найти</span></h2>
+      <p class="lead" style="margin-bottom:30px;">Приезжайте без записи или позвоните, чтобы уточнить свободное время.</p>
+
+      <div class="c-item"><small>Адрес</small><b>г. Пугачёв, ул. Примерная, 1</b></div>
+      <div class="c-item"><small>Телефон</small><b><a href="tel:+70000000000">+7 (000) 000-00-00</a></b></div>
+      <div class="c-item"><small>График работы</small><b>Ежедневно 9:00–21:00</b></div>
+
+      <div class="c-btns">
+        <a href="tel:+70000000000" class="btn">Позвонить</a>
+        <a href="https://wa.me/70000000000" class="btn btn--wa" target="_blank" rel="noopener">WhatsApp</a>
+        <a href="https://t.me/your_nick" class="btn btn--tg" target="_blank" rel="noopener">Telegram</a>
+      </div>
+    </div>
+    <div class="map">Здесь карта (Google Maps / Яндекс.Карты)</div>
+  </div>
+</section>
+
+<!-- ========== 9. ПОДВАЛ ========== -->
+<footer class="footer">
+  <div class="wrap">
+    <span>© 2026 DetailWash. Все права защищены</span>
+    <span>г. Пугачёв</span>
+  </div>
+</footer>
+
+<a href="tel:+70000000000" class="callbar">Позвонить на мойку</a>
+
+<!-- Слайдер «до / после» -->
+<script>
+(function(){
+  var range = document.getElementById("baRange");
+  var after = document.getElementById("baAfter");
+  var line  = document.getElementById("baLine");
+  var knob  = document.getElementById("baKnob");
+
+  function update(){
+    var v = range.value;
+    after.style.clipPath = "inset(0 " + (100 - v) + "% 0 0)";
+    line.style.left = v + "%";
+    knob.style.left = v + "%";
+  }
+  range.addEventListener("input", update);
+  update();
+})();
+</script>
+
+</body>
+</html>
